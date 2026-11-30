@@ -84,18 +84,11 @@ function fillBuffers()
 function tick(milliseconds)
 {
     const t = milliseconds * 0.001
-    const M = m4mul(
-        m4trans(Math.sin(t) * 0.4, Math.cos(t * 0.7) * 0.3, 0),
-        m4rotZ(t),
-        m4scale(0.9, 0.9, 1)
-    )
-    gl.uniformMatrix4fv(program.uniforms.uMvp, false, M)
-
+    gl.uniform1f(program.uniforms.seconds, t)
     gl.clearColor(0.1, 0.1, 0.15, 1)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLES, 0, vertexCount)
     requestAnimationFrame(tick)
-
 }
 
 async function loadText(path)
