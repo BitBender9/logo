@@ -55,7 +55,7 @@ function compile(vs_source, fs_source) {
 
 function fillBuffers()
 {
-    const vertices = new Float32Array([
+    window.vertices = new Float32Array([
         // top serif  (x: -0.35..0.35, y: 0.28..0.50)
         -0.35, 0.28,   0.35, 0.28,   0.35, 0.50,
         -0.35, 0.28,   0.35, 0.50,  -0.35, 0.50,
@@ -66,36 +66,35 @@ function fillBuffers()
         -0.35,-0.50,   0.35,-0.50,   0.35,-0.28,
         -0.35,-0.50,   0.35,-0.28,  -0.35,-0.28,
     ])
-    window.vertexCount = vertices.length / 2
+    window.vertexCount = window.vertices.length / 2
 
     window.vao = gl.createVertexArray()
     gl.bindVertexArray(vao)
 
-    const buffer = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW)
+    window.vertexBuffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, window.vertexBuffer)
+    gl.bufferData(gl.ARRAY_BUFFER, window.vertices, gl.DYNAMIC_DRAW)
 
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
     gl.enableVertexAttribArray(0)
-  
-    return buffer
 }
 
 function tick(milliseconds)
 {
-    const t = milliseconds * 0.001
-    const M = m4mul(
-        m4trans(Math.sin(t) * 0.4, Math.cos(t * 0.7) * 0.3, 0),
-        m4rotZ(t),
-        m4scale(0.9, 0.9, 1)
-    )
-    gl.uniformMatrix4fv(program.uniforms.uMvp, false, M)
+    for (let i = 0; i < window.vertices.length; i += 1)
+    {
+        window.vertices[i] += (Math.random() - 0.5) * 0.003
+    }
 
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, window.vertexBuffer)
+    gl.bufferData(gl.ARRAY_BUFFER, window.vertices, gl.DYNAMIC_DRAW)
+
+    gl.uniformMatrix4fv(program.uniforms.uMvp, false, m4scale(1, 1, 1))
     gl.clearColor(0.1, 0.1, 0.15, 1)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLES, 0, vertexCount)
     requestAnimationFrame(tick)
-
 }
 
 async function loadText(path)
