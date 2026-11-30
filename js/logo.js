@@ -79,11 +79,13 @@ function fillBuffers()
     gl.enableVertexAttribArray(0)
 }
 
+const JITTER_STEP = 0.003
+
 function tick(milliseconds)
 {
     for (let i = 0; i < window.vertices.length; i += 1)
     {
-        window.vertices[i] += (Math.random() - 0.5) * 0.003
+        window.vertices[i] += (Math.random() - 0.5) * JITTER_STEP
     }
 
     gl.bindVertexArray(vao)
